@@ -458,7 +458,162 @@
         assertIgual(rand(r.semillaCaso).entero(0, 9), r.caso, 'El caso no se reproduce con su semilla');
       });
 
-      // Las pruebas de CalcNum, App, CalcMateria y CalcPromedio se agregan en las tareas siguientes.
+      // Propiedad 10: promedio ponderado acotado.
+      // Validates: Requirements 10.7
+      propiedad('Promedio ponderado acotado: está entre la menor y la mayor nota del conjunto', function (r) {
+        var cantidad = r.entero(1, 8);
+        var filas = [];
+        var notas = [];
+        for (var i = 0; i < cantidad; i++) {
+          var centesimas = r.entero(0, 500); // nota 0,00 a 5,00 con 2 decimales
+          var nota = centesimas / 100;
+          var usarComa = r() < 0.5; // se acepta coma o punto decimal
+          var texto = nota.toFixed(2);
+          notas.push(nota);
+          filas.push({
+            nombre: 'Materia ' + (i + 1),
+            notaTexto: usarComa ? texto.replace('.', ',') : texto,
+            creditosTexto: String(r.entero(1, 15))
+          });
+        }
+        return { filas: filas, notas: notas, notaMinima: r.entero(0, 50) / 10 };
+      }, function (c) {
+        var res = CalcPromedio.calcular(c.filas, c.notaMinima);
+        var menor = Math.min.apply(null, c.notas);
+        var mayor = Math.max.apply(null, c.notas);
+        var tolerancia = 1e-9; // error de punto flotante; se usa el valor exacto, sin truncar
+        assertIgual(res.filasInvalidas.length, 0, 'Filas inválidas en un conjunto válido');
+        assert(typeof res.promedioPonderado === 'number' && isFinite(res.promedioPonderado),
+          'promedioPonderado no es un número: ' + res.promedioPonderado);
+        assert(res.promedioPonderado >= menor - tolerancia,
+          'El promedio ' + res.promedioPonderado + ' es menor que la menor nota ' + menor);
+        assert(res.promedioPonderado <= mayor + tolerancia,
+          'El promedio ' + res.promedioPonderado + ' es mayor que la mayor nota ' + mayor);
+      }, { semilla: 10 });
+      // Property 11: promedio ponderado como media ponderada (reference model).
+      // Validates: Requirements 10.1
+      propiedad('Promedio ponderado: promedio * total de créditos es igual a la suma de nota * créditos', function (r) {
+        var cantidad = r.entero(1, 8);
+        var filas = [];
+        var sumaReferencia = 0;
+        var creditosReferencia = 0;
+        for (var i = 0; i < cantidad; i++) {
+          var nota = r.entero(0, 500) / 100; // nota 0,00 a 5,00 con 2 decimales
+          var creditos = r.entero(1, 15);
+          var texto = nota.toFixed(2);
+          sumaReferencia += nota * creditos;
+          creditosReferencia += creditos;
+          filas.push({
+            nombre: 'Materia ' + (i + 1),
+            notaTexto: r() < 0.5 ? texto.replace('.', ',') : texto,
+            creditosTexto: String(creditos)
+          });
+        }
+        return {
+          filas: filas,
+          sumaReferencia: sumaReferencia,
+          creditosReferencia: creditosReferencia,
+          notaMinima: r.entero(0, 50) / 10
+        };
+      }, function (c) {
+        var res = CalcPromedio.calcular(c.filas, c.notaMinima);
+        assertIgual(res.filasInvalidas.length, 0, 'Filas inválidas en un conjunto válido');
+        assertIgual(res.totalCreditos, c.creditosReferencia, 'Total de créditos');
+        assertCasi(res.promedioPonderado * res.totalCreditos, c.sumaReferencia, 1e-9,
+          'promedio * créditos frente a la suma de nota * créditos');
+      }, { semilla: 11 });
+
+      // Pruebas de ejemplo de CalcPromedio.calcular: mensajes y validación de créditos.
+      // Validates: Requirements 9.6, 10.3, 10.4, 10.5, 10.6
+      var MSG_CREDITOS_ESPERADO = 'Los créditos deben ser un número entero entre 1 y 15';
+      var MSG_VACIO_ESPERADO = 'Agrega al menos una materia con nota y créditos para calcular tu promedio.';
+
+      prueba('CalcPromedio: el mensaje indica el promedio ponderado y los créditos (10.3)', function () {
+        var res = CalcPromedio.calcular([
+          { nombre: 'Cálculo', notaTexto: '4,0', creditosTexto: '3' },
+          { nombre: 'Física', notaTexto: '4.0', creditosTexto: '2' }
+        ], 3.0);
+        assertIgual(res.mensaje.indexOf('Tu promedio ponderado es 4,00 con 5 créditos.'), 0,
+          'El mensaje debe empezar con el promedio y los créditos: ' + res.mensaje);
+        assertIgual(res.totalCreditos, 5, 'Total de créditos');
+      });
+
+      prueba('CalcPromedio: el promedio se muestra truncado a 2 decimales en el mensaje (10.3)', function () {
+        // (3,0*1 + 4,0*2) / 3 = 3,666... → 3,66
+        var res = CalcPromedio.calcular([
+          { nombre: 'A', notaTexto: '3,0', creditosTexto: '1' },
+          { nombre: 'B', notaTexto: '4,0', creditosTexto: '2' }
+        ], 3.0);
+        assertIgual(res.mensaje.indexOf('Tu promedio ponderado es 3,66 con 3 créditos.'), 0, res.mensaje);
+      });
+
+      prueba('CalcPromedio: promedio por encima de la nota mínima (10.4)', function () {
+        var res = CalcPromedio.calcular([{ nombre: 'A', notaTexto: '4,5', creditosTexto: '3' }], 3.0);
+        assertIgual(res.estado, 'encima', 'Estado');
+        assert(res.mensaje.indexOf('por encima de la nota mínima') !== -1, 'Mensaje: ' + res.mensaje);
+      });
+
+      prueba('CalcPromedio: promedio igual a la nota mínima cuenta como encima (10.4)', function () {
+        var res = CalcPromedio.calcular([{ nombre: 'A', notaTexto: '3,0', creditosTexto: '4' }], 3.0);
+        assertIgual(res.estado, 'encima', 'Estado');
+        assert(res.mensaje.indexOf('por encima de la nota mínima') !== -1, 'Mensaje: ' + res.mensaje);
+      });
+
+      prueba('CalcPromedio: promedio por debajo de la nota mínima (10.5)', function () {
+        var res = CalcPromedio.calcular([{ nombre: 'A', notaTexto: '2,5', creditosTexto: '3' }], 3.0);
+        assertIgual(res.estado, 'debajo', 'Estado');
+        assert(res.mensaje.indexOf('por debajo de la nota mínima') !== -1, 'Mensaje: ' + res.mensaje);
+        assert(res.mensaje.indexOf('por encima') === -1, 'No debe decir "por encima": ' + res.mensaje);
+      });
+
+      prueba('CalcPromedio: sin filas devuelve el mensaje vacío y ningún promedio (10.6)', function () {
+        var res = CalcPromedio.calcular([], 3.0);
+        assertIgual(res.estado, 'vacio', 'Estado');
+        assertIgual(res.promedioPonderado, null, 'Promedio');
+        assertIgual(res.totalCreditos, 0, 'Total de créditos');
+        assertIgual(res.mensaje, MSG_VACIO_ESPERADO, 'Mensaje');
+      });
+
+      prueba('CalcPromedio: filas vacías o sin ninguna fila válida dan el mensaje vacío (10.6)', function () {
+        var res = CalcPromedio.calcular([
+          { nombre: 'A', notaTexto: '', creditosTexto: '' },
+          { nombre: 'B', notaTexto: '4,0', creditosTexto: '0' }
+        ], 3.0);
+        assertIgual(res.estado, 'vacio', 'Estado');
+        assertIgual(res.promedioPonderado, null, 'Promedio');
+        assertIgual(res.mensaje, MSG_VACIO_ESPERADO, 'Mensaje');
+      });
+
+      [
+        { etiqueta: '0', creditos: '0' },
+        { etiqueta: '16', creditos: '16' },
+        { etiqueta: '2,5 (decimal)', creditos: '2,5' },
+        { etiqueta: 'vacío', creditos: '' },
+        { etiqueta: 'letras', creditos: 'abc' }
+      ].forEach(function (caso) {
+        prueba('CalcPromedio: créditos inválidos (' + caso.etiqueta + ') excluyen la fila y muestran el mensaje (9.6)', function () {
+          var res = CalcPromedio.calcular([
+            { nombre: 'Válida', notaTexto: '4,0', creditosTexto: '3' },
+            { nombre: 'Inválida', notaTexto: '1,0', creditosTexto: caso.creditos }
+          ], 3.0);
+          assertIgual(res.filasInvalidas.length, 1, 'Cantidad de filas inválidas');
+          assertIgual(res.filasInvalidas[0], 1, 'Índice de la fila inválida');
+          assertIgual(res.mensajesFila[1], MSG_CREDITOS_ESPERADO, 'Mensaje de la fila');
+          assertIgual(res.totalCreditos, 3, 'La fila inválida no suma créditos');
+          assertCasi(res.promedioPonderado, 4.0, 1e-9, 'La fila inválida no entra en el promedio');
+        });
+      });
+
+      prueba('CalcPromedio: créditos en los límites 1 y 15 son válidos (9.6)', function () {
+        var res = CalcPromedio.calcular([
+          { nombre: 'A', notaTexto: '3,0', creditosTexto: '1' },
+          { nombre: 'B', notaTexto: '3,0', creditosTexto: '15' }
+        ], 3.0);
+        assertIgual(res.filasInvalidas.length, 0, 'Filas inválidas');
+        assertIgual(res.totalCreditos, 16, 'Total de créditos');
+      });
+
+      // Las pruebas de CalcNum, App, CalcMateria y el resto de CalcPromedio se agregan en las tareas siguientes.
     })();
   </script>
 </body>

@@ -12,6 +12,128 @@
         "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
         "timestamp": 1797717471210
       }
+    ],
+    "2.1 Implementar `parse`, `parseEntero`, `esNotaValida`, `esPorcentajeValido`": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797717904456
+      },
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718413580
+      }
+    ],
+    "2.2 Implementar `formatear`, `truncar2`, `redondearArriba2`": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718413860
+      }
+    ],
+    "2. Implementar el núcleo numérico `CalcNum` en `js/app.js`": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718413962
+      }
+    ],
+    "3.1 Implementar la Nota_Minima compartida y su campo": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718418574
+      }
+    ],
+    "3.2 Implementar la navegación entre pestañas": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718419573
+      }
+    ],
+    "3.3 Implementar `guardar`, `cargar` e `init` de persistencia": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718420113
+      }
+    ],
+    "3. Implementar el orquestador `App` (nota mínima, pestañas, persistencia) en `js/app.js`": [
+      {
+        "executionId": "f2949b87-d1cc-4eda-8670-e71fc43dd096",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718420174
+      }
+    ],
+    "5.1 Implementar la clasificación de filas y `CalcMateria.calcular`": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797718818046
+      },
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719781220
+      }
+    ],
+    "5.2 Implementar el cálculo de la Nota_Necesaria y los estados": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719782190
+      }
+    ],
+    "5.3 Construir avisos de porcentaje, Mensaje_Explicativo y texto guía": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719782875
+      }
+    ],
+    "5. Implementar la lógica pura de la pestaña \"Por materia\" en `js/materia.js`": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719783006
+      }
+    ],
+    "6.1 Construir el HTML dinámico de filas y botones": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719786968
+      }
+    ],
+    "6.2 Conectar el recálculo reactivo y el pintado de resultados": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719787853
+      }
+    ],
+    "6.3 Pintar el texto guía gris en las evaluaciones pendientes": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719789369
+      }
+    ],
+    "6.4 Distinguir visualmente los estados con color y texto": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719789952
+      }
+    ],
+    "6. Implementar la interfaz de la pestaña \"Por materia\" en `js/materia.js`": [
+      {
+        "executionId": "a80b4077-d4ec-49ef-8c05-25b2e092a027",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797719790048
+      }
     ]
   }
 }

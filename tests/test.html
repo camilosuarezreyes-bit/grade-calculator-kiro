@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas — Calculadora de Notas</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .resumen {
+      margin-bottom: var(--espacio-m);
+      padding: var(--espacio-s) var(--espacio-m);
+      border-left: 4px solid var(--color-borde);
+      border-radius: var(--radio);
+      background-color: var(--color-superficie);
+      font-weight: 600;
+    }
+
+    .resumen--pasa {
+      border-left-color: var(--color-exito);
+      background-color: var(--color-exito-suave);
+    }
+
+    .resumen--falla {
+      border-left-color: var(--color-error);
+      background-color: var(--color-error-suave);
+    }
+
+    .resultados {
+      display: grid;
+      gap: var(--espacio-s);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .resultado {
+      min-width: 0;
+      padding: var(--espacio-s) var(--espacio-m);
+      border: var(--ancho-borde) solid var(--color-borde);
+      border-left-width: 4px;
+      border-radius: var(--radio);
+      background-color: var(--color-superficie);
+    }
+
+    .resultado--pasa {
+      border-left-color: var(--color-exito);
+    }
+
+    .resultado--falla {
+      border-left-color: var(--color-error);
+    }
+
+    .resultado__estado {
+      margin-right: var(--espacio-s);
+      font-weight: 700;
+    }
+
+    .resultado--pasa .resultado__estado {
+      color: var(--color-exito);
+    }
+
+    .resultado--falla .resultado__estado {
+      color: var(--color-error);
+    }
+
+    .resultado__detalle {
+      margin: var(--espacio-xs) 0 0;
+      font-family: var(--fuente-mono);
+      font-size: var(--tamano-pequeno);
+      color: var(--color-texto-suave);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  </style>
+
+  <!--
+    Mini runner de pruebas propio, sin librerías.
+    Va antes de los scripts de la app para registrar cualquier error al cargarlos.
+    Globales: prueba, propiedad, assert, assertIgual, assertCasi, rand, MiniRunner.
+  -->
+  <script>
+    (function (global) {
+      'use strict';
+
+      var ITERACIONES_MINIMAS = 100;
+      var SEMILLA_POR_DEFECTO = 20240601;
+      var registro = [];
+      var erroresDeCarga = [];
+
+      // ---------- Errores al cargar scripts ----------
+      // En fase de captura para detectar también archivos que no se pudieron cargar.
+      global.addEventListener('error', function (evento) {
+        var objetivo = evento.target;
+        if (objetivo && objetivo !== global && objetivo.tagName) {
+          var ruta = objetivo.getAttribute('src') || objetivo.getAttribute('href') || objetivo.tagName;
+          erroresDeCarga.push('No se pudo cargar el archivo ' + ruta + '.');
+          return;
+        }
+        var archivo = evento.filename ? evento.filename.split('/').pop() : 'archivo desconocido';
+        var linea = evento.lineno ? ':' + evento.lineno : '';
+        erroresDeCarga.push((evento.message || 'Error desconocido') + ' (' + archivo + linea + ')');
+      }, true);
+
+      // ---------- Generador aleatorio sembrado (mulberry32) ----------
+      // rand(semilla) devuelve una función que produce números en [0, 1).
+      // La misma semilla siempre produce la misma secuencia.
+      function rand(semilla) {
+        var estado = Number(semilla) >>> 0;
+
+        function siguiente() {
+          estado = (estado + 0x6D2B79F5) >>> 0;
+          var t = estado;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+
+        // Entero entre min y max, ambos incluidos.
+        siguiente.entero = function (min, max) {
+          return min + Math.floor(siguiente() * (max - min + 1));
+        };
+
+        // Elemento al azar de una lista no vacía.
+        siguiente.elegir = function (lista) {
+          return lista[Math.floor(siguiente() * lista.length)];
+        };
+
+        return siguiente;
+      }
+
+      // ---------- Aserciones ----------
+      function mostrar(valor) {
+        if (typeof valor === 'number' || valor === undefined) {
+          return String(valor);
+        }
+        try {
+          return JSON.stringify(valor);
+        } catch (e) {
+          return String(valor);
+        }
+      }
+
+      function fallar(mensaje) {
+        var error = new Error(mensaje);
+        error.name = 'ErrorAsercion';
+        throw error;
+      }
+
+      function conPrefijo(mensaje, texto) {
+        return mensaje ? mensaje + ': ' + texto : texto;
+      }
+
+      function assert(condicion, mensaje) {
+        if (!condicion) {
+          fallar(mensaje || 'La condición esperada es falsa.');
+        }
+      }
+
+      function assertIgual(obtenido, esperado, mensaje) {
+        if (obtenido !== esperado) {
+          fallar(conPrefijo(mensaje, 'se esperaba ' + mostrar(esperado) + ' y se obtuvo ' + mostrar(obtenido) + '.'));
+        }
+      }
+
+      function assertCasi(obtenido, esperado, tolerancia, mensaje) {
+        if (tolerancia === undefined) {
+          tolerancia = 1e-9;
+        }
+        if (typeof tolerancia !== 'number' || !(tolerancia >= 0)) {
+          fallar('assertCasi necesita una tolerancia numérica mayor o igual que 0.');
+        }
+        var sonNumeros = typeof obtenido === 'number' && typeof esperado === 'number' &&
+          isFinite(obtenido) && isFinite(esperado);
+        if (!sonNumeros || Math.abs(obtenido - esperado) > tolerancia) {
+          fallar(conPrefijo(mensaje, 'se esperaba ' + mostrar(esperado) + ' ± ' + tolerancia +
+            ' y se obtuvo ' + mostrar(obtenido) + '.'));
+        }
+      }
+
+      // ---------- Propiedades ----------
+      // generar(r) recibe un rand sembrado y devuelve un caso; verificar(caso) usa aserciones
+      // (o devuelve false) cuando la propiedad no se cumple. Se ejecutan al menos 100 iteraciones.
+      // Cada caso tiene su propia semilla para poder reproducirlo con generar(rand(semillaCaso)).
+      function ejecutarPropiedad(generar, verificar, opciones) {
+        opciones = opciones || {};
+        var iteraciones = Math.max(ITERACIONES_MINIMAS, Math.floor(opciones.iteraciones) || 0);
+        var semilla = opciones.semilla === undefined ? SEMILLA_POR_DEFECTO : Number(opciones.semilla) >>> 0;
+        var maestro = rand(semilla);
+        var caso;
+
+        for (var i = 1; i <= iteraciones; i++) {
+          var semillaCaso = Math.floor(maestro() * 4294967296);
+          caso = undefined;
+          try {
+            caso = generar(rand(semillaCaso));
+            if (verificar(caso) === false) {
+              fallar('La propiedad devolvió false.');
+            }
+          } catch (error) {
+            return {
+              ok: false,
+              iteraciones: iteraciones,
+              iteracion: i,
+              semilla: semilla,
+              semillaCaso: semillaCaso,
+              caso: caso,
+              error: error
+            };
+          }
+        }
+
+        return { ok: true, iteraciones: iteraciones, semilla: semilla };
+      }
+
+      function describirFalloPropiedad(r) {
+        return 'Falló en la iteración ' + r.iteracion + ' de ' + r.iteraciones +
+          ' (semilla ' + r.semilla + ', semilla del caso ' + r.semillaCaso + ').\n' +
+          'Caso: ' + mostrar(r.caso) + '\n' +
+          'Error: ' + textoDeError(r.error) + '\n' +
+          'Para reproducir el caso: generar(rand(' + r.semillaCaso + ')).';
+      }
+
+      // ---------- Registro ----------
+      function prueba(nombre, fn) {
+        registro.push({
+          nombre: nombre,
+          tipo: 'ejemplo',
+          ejecutar: function () {
+            fn();
+            return '';
+          }
+        });
+      }
+
+      function propiedad(nombre, generar, verificar, opciones) {
+        registro.push({
+          nombre: nombre,
+          tipo: 'propiedad',
+          ejecutar: function () {
+            var r = ejecutarPropiedad(generar, verificar, opciones);
+            if (!r.ok) {
+              var error = new Error(describirFalloPropiedad(r));
+              error.name = 'FalloPropiedad';
+              throw error;
+            }
+            return r.iteraciones + ' iteraciones, semilla ' + r.semilla + '.';
+          }
+        });
+      }
+
+      // ---------- Ejecución y reporte ----------
+      function textoDeError(error) {
+        if (!error || !error.message) {
+          return String(error);
+        }
+        if (error.name === 'ErrorAsercion' || error.name === 'FalloPropiedad') {
+          return error.message;
+        }
+        return (error.name || 'Error') + ': ' + error.message;
+      }
+
+      function ejecutarTodo() {
+        var resultados = [{
+          nombre: 'Los scripts de la aplicación cargan sin errores',
+          tipo: 'ejemplo',
+          ok: erroresDeCarga.length === 0,
+          detalle: erroresDeCarga.join('\n')
+        }];
+
+        registro.forEach(function (p) {
+          try {
+            resultados.push({ nombre: p.nombre, tipo: p.tipo, ok: true, detalle: p.ejecutar() });
+          } catch (error) {
+            resultados.push({ nombre: p.nombre, tipo: p.tipo, ok: false, detalle: textoDeError(error) });
+          }
+        });
+
+        pintar(resultados);
+      }
+
+      function pintar(resultados) {
+        var total = resultados.length;
+        var pasan = resultados.filter(function (r) { return r.ok; }).length;
+        var fallan = total - pasan;
+
+        var resumen = document.getElementById('resumen');
+        resumen.textContent = fallan === 0
+          ? 'Todas las pruebas pasan: ' + pasan + ' de ' + total + '.'
+          : 'Fallan ' + fallan + ' de ' + total + ' pruebas (' + pasan + ' pasan).';
+        resumen.className = 'resumen ' + (fallan === 0 ? 'resumen--pasa' : 'resumen--falla');
+
+        var lista = document.getElementById('resultados');
+        lista.textContent = '';
+        resultados.forEach(function (r) {
+          var item = document.createElement('li');
+          item.className = 'resultado ' + (r.ok ? 'resultado--pasa' : 'resultado--falla');
+
+          var estado = document.createElement('span');
+          estado.className = 'resultado__estado';
+          estado.textContent = r.ok ? '✔ PASA' : '✘ FALLA';
+          item.appendChild(estado);
+
+          var nombre = document.createElement('span');
+          nombre.textContent = (r.tipo === 'propiedad' ? '[Propiedad] ' : '') + r.nombre;
+          item.appendChild(nombre);
+
+          if (r.detalle) {
+            var detalle = document.createElement('pre');
+            detalle.className = 'resultado__detalle';
+            detalle.textContent = r.detalle;
+            item.appendChild(detalle);
+          }
+
+          lista.appendChild(item);
+        });
+
+        document.title = (fallan === 0 ? '✔ ' : '✘ ') + 'Pruebas — Calculadora de Notas';
+        document.body.setAttribute('data-estado', fallan === 0 ? 'pasa' : 'falla');
+        global.ResultadosPruebas = { total: total, pasan: pasan, fallan: fallan, resultados: resultados };
+      }
+
+      // 'load' llega después de los scripts defer y de sus manejadores de DOMContentLoaded.
+      global.addEventListener('load', ejecutarTodo);
+
+      global.prueba = prueba;
+      global.propiedad = propiedad;
+      global.assert = assert;
+      global.assertIgual = assertIgual;
+      global.assertCasi = assertCasi;
+      global.rand = rand;
+      global.MiniRunner = {
+        ITERACIONES_MINIMAS: ITERACIONES_MINIMAS,
+        ejecutarPropiedad: ejecutarPropiedad
+      };
+    })(window);
+  </script>
+
+  <!-- Scripts de la aplicación, en el mismo orden que index.html -->
+  <script defer src="../js/app.js"></script>
+  <script defer src="../js/materia.js"></script>
+  <script defer src="../js/promedio.js"></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <h1 class="encabezado__titulo">Pruebas de la Calculadora de Notas</h1>
+      <p class="encabezado__descripcion">
+        Mini runner propio: pruebas de ejemplo y pruebas de propiedad con al menos 100 casos aleatorios sembrados.
+      </p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <p id="resumen" class="resumen" role="status">Ejecutando pruebas…</p>
+    <ol id="resultados" class="resultados"></ol>
+  </main>
+
+  <!-- Autoverificación del mini runner -->
+  <script>
+    (function () {
+      'use strict';
+
+      prueba('rand(semilla) es determinista: la misma semilla produce la misma secuencia', function () {
+        var a = rand(42);
+        var b = rand(42);
+        for (var i = 1; i <= 20; i++) {
+          assertIgual(a(), b(), 'Valor ' + i + ' con semilla 42');
+        }
+      });
+
+      prueba('rand con semillas distintas produce secuencias distintas', function () {
+        var a = rand(1);
+        var b = rand(2);
+        var iguales = 0;
+        for (var i = 0; i < 20; i++) {
+          if (a() === b()) {
+            iguales++;
+          }
+        }
+        assert(iguales < 20, 'Las secuencias de las semillas 1 y 2 son idénticas.');
+      });
+
+      propiedad('rand(semilla) produce valores en [0, 1)', function (r) {
+        var valores = [];
+        for (var i = 0; i < 10; i++) {
+          valores.push(r());
+        }
+        return valores;
+      }, function (valores) {
+        valores.forEach(function (v) {
+          assert(typeof v === 'number' && v >= 0 && v < 1, 'Valor fuera de [0, 1): ' + v);
+        });
+      }, { semilla: 1 });
+
+      propiedad('r.entero(min, max) devuelve enteros dentro del rango', function (r) {
+        var min = r.entero(-50, 50);
+        var max = min + r.entero(0, 20);
+        return { min: min, max: max, valor: r.entero(min, max) };
+      }, function (c) {
+        assert(Number.isInteger(c.valor), 'No es entero: ' + c.valor);
+        assert(c.valor >= c.min && c.valor <= c.max,
+          c.valor + ' está fuera de [' + c.min + ', ' + c.max + ']');
+      }, { semilla: 2 });
+
+      prueba('r.entero(0, 1) produce ambos extremos', function () {
+        var r = rand(7);
+        var vistos = { 0: false, 1: false };
+        for (var i = 0; i < 200; i++) {
+          vistos[r.entero(0, 1)] = true;
+        }
+        assert(vistos[0] && vistos[1], 'No aparecieron los dos extremos en 200 intentos.');
+      });
+
+      prueba('assert lanza un error con el mensaje indicado cuando la condición es falsa', function () {
+        assert(true, 'assert(true) no debe lanzar error');
+        var lanzado = null;
+        try {
+          assert(false, 'mensaje de prueba');
+        } catch (e) {
+          lanzado = e;
+        }
+        assert(lanzado !== null, 'assert(false) no lanzó error.');
+        assertIgual(lanzado.message, 'mensaje de prueba', 'Mensaje del error');
+      });
+
+      prueba('assertCasi acepta diferencias dentro de la tolerancia y rechaza las mayores', function () {
+        assertCasi(0.1 + 0.2, 0.3, 1e-9, '0,1 + 0,2');
+        var lanzado = false;
+        try {
+          assertCasi(1, 1.1, 0.01);
+        } catch (e) {
+          lanzado = true;
+        }
+        assert(lanzado, 'assertCasi(1, 1.1, 0.01) debió fallar.');
+      });
+
+      prueba('una propiedad ejecuta al menos 100 iteraciones aunque se pidan menos', function () {
+        var llamadas = 0;
+        var r = MiniRunner.ejecutarPropiedad(function (g) {
+          return g();
+        }, function () {
+          llamadas++;
+        }, { iteraciones: 10, semilla: 3 });
+        assert(r.ok, 'La propiedad debió pasar.');
+        assertIgual(llamadas, MiniRunner.ITERACIONES_MINIMAS, 'Número de iteraciones');
+      });
+
+      prueba('una propiedad que falla reporta la iteración, la semilla y un caso reproducible', function () {
+        var r = MiniRunner.ejecutarPropiedad(function (g) {
+          return g.entero(0, 9);
+        }, function (n) {
+          assert(n < 5, 'n es ' + n);
+        }, { semilla: 4 });
+        assert(!r.ok, 'La propiedad debió fallar.');
+        assertIgual(r.semilla, 4, 'Semilla reportada');
+        assert(r.iteracion >= 1 && r.iteracion <= r.iteraciones, 'Iteración fuera de rango: ' + r.iteracion);
+        assert(r.caso >= 5, 'El caso reportado no es el que falló: ' + r.caso);
+        assertIgual(rand(r.semillaCaso).entero(0, 9), r.caso, 'El caso no se reproduce con su semilla');
+      });
+
+      // Las pruebas de CalcNum, App, CalcMateria y CalcPromedio se agregan en las tareas siguientes.
+    })();
+  </script>
+</body>
+</html>

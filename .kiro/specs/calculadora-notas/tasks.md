@@ -6,7 +6,7 @@ Plan de implementación de la Calculadora de Notas Universitaria en HTML5, CSS3 
 
 ## Tasks
 
-- [ ] 1. Crear el esqueleto del proyecto y el mini runner de pruebas
+- [x] 1. Crear el esqueleto del proyecto y el mini runner de pruebas
   - Crear `index.html` con estructura base (encabezado, campo de Nota_Minima, dos botones de pestaña y dos contenedores de pestaña vacíos) y los `<script defer>` en orden `js/app.js`, `js/materia.js`, `js/promedio.js`.
   - Crear `styles.css` con variables CSS (colores, espaciado) y layout responsivo base desde 360 px.
   - Crear `tests/test.html` con un mini runner propio: `assert`, `assertCasi(tolerancia)`, generador aleatorio sembrado `rand(seed)` para >=100 iteraciones, y reporte visible de pasa/falla sin librerías.

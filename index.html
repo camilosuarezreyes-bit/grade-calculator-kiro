@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calculadora de notas universitaria en escala de 0,0 a 5,0: nota necesaria para aprobar una materia y promedio ponderado por créditos.">
+  <title>Calculadora de Notas Universitaria</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Orden de carga definido en structure.md. Sin módulos para que funcione con file:// -->
+  <script defer src="js/app.js"></script>
+  <script defer src="js/materia.js"></script>
+  <script defer src="js/promedio.js"></script>
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <h1 class="encabezado__titulo">Calculadora de Notas</h1>
+      <p class="encabezado__descripcion">
+        Calcula cuánto necesitas para aprobar una materia y tu promedio ponderado del semestre, en la escala de 0,0 a 5,0.
+      </p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <noscript>
+      <p class="aviso">Esta calculadora necesita JavaScript activado en tu navegador.</p>
+    </noscript>
+
+    <!-- Nota mínima compartida por ambas pestañas (Req 1) -->
+    <section class="tarjeta configuracion" aria-labelledby="configuracion-titulo">
+      <h2 id="configuracion-titulo" class="tarjeta__titulo">Configuración</h2>
+      <div class="campo">
+        <label class="campo__etiqueta" for="nota-minima">Nota mínima para aprobar</label>
+        <input
+          class="campo__entrada campo__entrada--corta"
+          type="text"
+          id="nota-minima"
+          name="nota-minima"
+          inputmode="decimal"
+          autocomplete="off"
+          value="3,0"
+          aria-describedby="nota-minima-ayuda nota-minima-error">
+        <p id="nota-minima-ayuda" class="campo__ayuda">Escribe un valor entre 0,0 y 5,0. Puedes usar coma o punto.</p>
+        <p id="nota-minima-error" class="mensaje-error" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Pestañas (Req 2). Ambas son botones alcanzables con Tab y activables con Enter o Espacio -->
+    <div class="pestanas" role="tablist" aria-label="Tipo de cálculo">
+      <button
+        type="button"
+        class="pestanas__boton"
+        role="tab"
+        id="tab-materia"
+        aria-controls="panel-materia"
+        aria-selected="true">Por materia</button>
+      <button
+        type="button"
+        class="pestanas__boton"
+        role="tab"
+        id="tab-promedio"
+        aria-controls="panel-promedio"
+        aria-selected="false">Promedio general</button>
+    </div>
+
+    <!-- Contenido de "Por materia": lo construye js/materia.js -->
+    <section
+      class="tarjeta panel"
+      role="tabpanel"
+      id="panel-materia"
+      aria-labelledby="tab-materia"></section>
+
+    <!-- Contenido de "Promedio general": lo construye js/promedio.js -->
+    <section
+      class="tarjeta panel"
+      role="tabpanel"
+      id="panel-promedio"
+      aria-labelledby="tab-promedio"
+      hidden></section>
+  </main>
+</body>
+</html>

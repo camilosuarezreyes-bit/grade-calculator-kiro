@@ -81,8 +81,8 @@ Plan de implementación de la Calculadora de Notas Universitaria en HTML5, CSS3 
   - [x] 6.4 Distinguir visualmente los estados con color y texto
     - _Requirements: 7.6_
 
-- [ ] 7. Implementar la lógica pura de la pestaña "Promedio general" en `js/promedio.js`
-  - [ ] 7.1 Implementar `CalcPromedio.calcular`
+- [x] 7. Implementar la lógica pura de la pestaña "Promedio general" en `js/promedio.js`
+  - [x] 7.1 Implementar `CalcPromedio.calcular`
     - Validar nota y créditos (entero 1..15); calcular Promedio_Ponderado y total de créditos; estado encima/debajo/vacío y mensajes.
     - _Requirements: 9.5, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
   - [ ]* 7.2 Escribir la prueba de propiedad "promedio ponderado acotado"
@@ -92,11 +92,11 @@ Plan de implementación de la Calculadora de Notas Universitaria en HTML5, CSS3 
   - [ ]* 7.4 Escribir pruebas de ejemplo de mensajes y validación de créditos
     - _Requirements: 9.6, 10.3, 10.4, 10.5, 10.6_
 
-- [ ] 8. Implementar la interfaz de la pestaña "Promedio general" en `js/promedio.js`
-  - [ ] 8.1 Construir el HTML dinámico de filas y botones
+- [x] 8. Implementar la interfaz de la pestaña "Promedio general" en `js/promedio.js`
+  - [x] 8.1 Construir el HTML dinámico de filas y botones
     - "Agregar materia", "Eliminar" por fila y "Limpiar materias"; `inputmode="decimal"` en nota, `inputmode="numeric"` en créditos y labels visibles.
     - _Requirements: 9.1, 9.2, 9.4, 9.7, 12.5_
-  - [ ] 8.2 Conectar el recálculo reactivo y el pintado de resultados
+  - [x] 8.2 Conectar el recálculo reactivo y el pintado de resultados
     - Recalcular al cambiar nota/créditos; marcar inválidos con mensaje; pintar Promedio_Ponderado, total de créditos y Mensaje_Explicativo con color según la nota mínima.
     - _Requirements: 9.3, 9.5, 9.6, 10.2, 10.3, 10.4, 10.5, 10.6_
 

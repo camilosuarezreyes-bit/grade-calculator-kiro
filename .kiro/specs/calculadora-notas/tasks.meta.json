@@ -134,6 +134,46 @@
         "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
         "timestamp": 1797719790048
       }
+    ],
+    "7.1 Implementar `CalcPromedio.calcular`": [
+      {
+        "executionId": "caa18dbc-6438-434e-9336-968e99afacd4",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797721155057
+      },
+      {
+        "executionId": "caa18dbc-6438-434e-9336-968e99afacd4",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797721999438
+      }
+    ],
+    "7. Implementar la lógica pura de la pestaña \"Promedio general\" en `js/promedio.js`": [
+      {
+        "executionId": "caa18dbc-6438-434e-9336-968e99afacd4",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797721999575
+      }
+    ],
+    "8.1 Construir el HTML dinámico de filas y botones": [
+      {
+        "executionId": "caa18dbc-6438-434e-9336-968e99afacd4",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797722000514
+      }
+    ],
+    "8.2 Conectar el recálculo reactivo y el pintado de resultados": [
+      {
+        "executionId": "caa18dbc-6438-434e-9336-968e99afacd4",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797722001201
+      }
+    ],
+    "8. Implementar la interfaz de la pestaña \"Promedio general\" en `js/promedio.js`": [
+      {
+        "executionId": "caa18dbc-6438-434e-9336-968e99afacd4",
+        "chatSessionId": "sess_5d2cc9cf-fca5-431b-ad23-f85374b79c78",
+        "timestamp": 1797722001261
+      }
     ]
   }
 }
